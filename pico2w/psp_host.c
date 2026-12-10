@@ -11,7 +11,7 @@
 #define EVENT_QUEUE_SIZE 32
 #define HOSTFS_CMD_SIZE 12
 #define HOSTFS_TIMEOUT_MS 2000
-#define REPORT_MS 10
+#define REPORT_MS 2
 #define ANALOG_DEADBAND 2
 /* One PSP-side game pixel is roughly 256 aim units; skip sub-pixel jitter. */
 #define AIM_DEADBAND 32
@@ -367,6 +367,12 @@ const char *rjm_psp_host_status(void) { return g_status; }
 bool rjm_psp_host_is_connected(void) { return g_handshake_complete; }
 
 static int abs_int(int value) { return value < 0 ? -value : value; }
+static bool axis_needs_update(uint8_t current, uint8_t previous)
+{
+    return abs_int((int)current - previous) >= ANALOG_DEADBAND ||
+           (current == 128 && previous != 128);
+}
+
 static void poll_state(void)
 {
     uint32_t now = to_ms_since_boot(get_absolute_time());
@@ -380,10 +386,10 @@ static void poll_state(void)
             if (queue_event(RJM_TYPE_P2_STATUS, state.connected ? 1 : 0)) last->connected = state.connected;
         } else if (!p) last->connected = state.connected;
         if (!changed || queue_button_changes(p, state.buttons, last->buttons)) last->buttons = state.buttons;
-        if (abs_int((int)state.x - last->x) >= ANALOG_DEADBAND) {
+        if (axis_needs_update(state.x, last->x)) {
             g_pending_axis[p][0] = state.x; g_axis_pending[p][0] = true; last->x = state.x;
         }
-        if (abs_int((int)state.y - last->y) >= ANALOG_DEADBAND) {
+        if (axis_needs_update(state.y, last->y)) {
             g_pending_axis[p][1] = state.y; g_axis_pending[p][1] = true; last->y = state.y;
         }
     }

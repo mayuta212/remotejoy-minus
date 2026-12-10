@@ -26,6 +26,7 @@
 #define FAST_BLINK_TICKS 3
 #define PLAYER_LED_FULL 255
 #define PLAYER_LED_WAITING 51
+#define LED_OUTPUT_MAX 26 /* ~10% PWM duty at maximum indication */
 
 static btstack_timer_source_t g_ui_timer;
 static uint32_t g_tick;
@@ -54,6 +55,11 @@ static bool __no_inline_not_in_flash_func(read_bootsel)(void)
 
 static bool blink(uint32_t ticks) { return ((g_tick / ticks) & 1u) == 0; }
 
+static uint8_t dim_led(uint8_t level)
+{
+    return (uint8_t)(((uint32_t)level * LED_OUTPUT_MAX + 127u) / 255u);
+}
+
 static void update_player_leds(void)
 {
     struct RjmPortalSlot slots[2];
@@ -64,7 +70,7 @@ static void update_player_leds(void)
         if (pairing == i) level = blink(FAST_BLINK_TICKS) ? PLAYER_LED_FULL : 0;
         else if (slots[i].connected) level = PLAYER_LED_FULL;
         else if (slots[i].assigned) level = PLAYER_LED_WAITING;
-        pwm_set_gpio_level(i == 0 ? LED_PLAYER_1 : LED_PLAYER_2, level);
+        pwm_set_gpio_level(i == 0 ? LED_PLAYER_1 : LED_PLAYER_2, dim_led(level));
     }
 }
 
@@ -76,17 +82,17 @@ static void update_rgb_led(void)
         /* Two-second triangular breathing cycle, red only. */
         uint32_t phase = g_tick % 40u;
         uint8_t level = (uint8_t)((phase <= 20u ? phase : 40u - phase) * 255u / 20u);
-        pwm_set_gpio_level(LED_RGB_RED, level);
+        pwm_set_gpio_level(LED_RGB_RED, dim_led(level));
         pwm_set_gpio_level(LED_RGB_GREEN, 0);
         pwm_set_gpio_level(LED_RGB_BLUE, 0);
     } else if (!rjm_psp_host_is_connected()) {
-        pwm_set_gpio_level(LED_RGB_RED, 255);
+        pwm_set_gpio_level(LED_RGB_RED, dim_led(255));
         pwm_set_gpio_level(LED_RGB_GREEN, 0);
         pwm_set_gpio_level(LED_RGB_BLUE, 0);
     } else {
-        pwm_set_gpio_level(LED_RGB_RED, color.red);
-        pwm_set_gpio_level(LED_RGB_GREEN, color.green);
-        pwm_set_gpio_level(LED_RGB_BLUE, color.blue);
+        pwm_set_gpio_level(LED_RGB_RED, dim_led(color.red));
+        pwm_set_gpio_level(LED_RGB_GREEN, dim_led(color.green));
+        pwm_set_gpio_level(LED_RGB_BLUE, dim_led(color.blue));
     }
 }
 

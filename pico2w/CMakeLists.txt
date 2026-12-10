@@ -38,6 +38,13 @@ add_executable(remotejoy_minus_pico2w
     ${JP_SRC}/bt/bthid/devices/vendors/sony/ds3_bt.c
     ${JP_SRC}/bt/bthid/devices/vendors/sony/ds4_bt.c
     ${JP_SRC}/bt/bthid/devices/vendors/sony/ds5_bt.c
+    ${JP_SRC}/bt/bthid/devices/vendors/nintendo/switch_pro_bt.c
+    ${JP_SRC}/bt/bthid/devices/vendors/nintendo/switch2_ble.c
+    ${JP_SRC}/bt/bthid/devices/vendors/google/stadia_bt.c
+    ${JP_SRC}/bt/bthid/devices/vendors/valve/steam_controller_ble.c
+    ${JP_SRC}/bt/bthid/devices/vendors/valve/steam_controller_2_ble.c
+    ${JP_SRC}/bt/bthid/devices/vendors/ipega/ipega_bt.c
+    ${JP_SRC}/bt/bthid/devices/generic/sinput_ble.c
     ${JP_SRC}/usb/usbh/hid/devices/generic/hid_parser.c
 )
 
