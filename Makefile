@@ -2,7 +2,9 @@ TARGET = remotejoy-minus
 OBJS = main.o remotejoy_minus.o rjm_log.o kmode.o pops_hook.o impose_stub.o exports.o
 
 USE_KERNEL_LIBS = 1
-RJM_REBOOT_LOAD_POPS ?= 1
+# ARK-5 diagnostic: let the CFW load POPS plugins instead of reserving a second copy.
+# The upstream behavior can be restored explicitly with RJM_REBOOT_LOAD_POPS=1.
+RJM_REBOOT_LOAD_POPS ?= 0
 # POPS 2P support patches POPS's controller gate and feeds RP2040 multitap
 # slot 2 through the existing sceCtrl hook. Keep disabled by default so the
 # normal VSH/GAME-only build stays unchanged unless explicitly requested.
