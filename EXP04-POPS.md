@@ -1,18 +1,32 @@
-# EXP04 – PSP POPS loading test
+# EXP04 – ARK-5 POPS compatibility fix
 
-Pico 2 W firmware is unchanged from EXP03. On a PSP-3000 with ARK-5, the original plugin was reported to work when registered for POPS alone, but not reliably when enabled for all contexts.
+The Pico 2 W firmware remains EXP03. The PSP plugin now disables its own POPS reboot-load reservation by default and lets the CFW manage plugin loading.
 
-The upstream Makefile enables `RJM_REBOOT_LOAD_POPS` by default. This branch disables that option by default so ARK-5 alone manages loading the plugin. The possible duplicate-load interaction is a hypothesis, not a confirmed cause.
+## Hardware verification
 
-## Build
-Use an existing PSPSDK installation with the SystemControl kernel library. Clean between configurations:
+PSP-3000 / ARK-5, Flydigi VADER 5 Pro, EXP03 Pico firmware: user reported successful operation with the EXP04 full PRX in XMB, PSP games and PS1 games (POPS), with the plugin enabled for all contexts. Other CFWs and optional 2P/GunCon functionality have not been hardware-verified. A duplicate-load interaction is a possible explanation, not a proven root cause.
+
+## Stable build
+
+Use an existing PSPSDK installation with SystemControl kernel library. To reproduce the tested full build configuration:
+
 ```sh
 make clean
 make RJM_REBOOT_LOAD_POPS=0 RJM_ENABLE_POPS_2P=1 RJM_ENABLE_POPS_AIM=1
 ```
-This preserves optional POPS features; the exact flags of the upstream release PRX are not documented. For a minimal 1P comparison, clean and build with both optional features set to 0. For logs, clean and add `RJM_ENABLE_LOG=1` (diagnostic only; logging may affect timing).
 
-## Test
-Back up the original PRX, replace it with the test PRX under the same filename, and register it once for all contexts in ARK-5. Remove duplicate entries, restart the PSP completely, and test XMB, a PSP game, then a PS1 game started from XMB. Test repeat launches and return to XMB. Do not enable RemoteJoyLite at the same time. If it fails, test POPS-only registration and collect `ms0:/rjm_standalone.log` from the diagnostic build.
+Output: `remotejoy-minus.prx`. Logging is off for normal operation. The upstream behavior can be restored with `RJM_REBOOT_LOAD_POPS=1`; clean before changing flags.
 
-Hardware results pending. No change to the original EXP03 release. See LICENSE and THIRD_PARTY_NOTICES.md.
+## Installation
+
+Back up the original PRX, replace it with the full PRX under the original filename, and register once in ARK-5:
+
+```text
+always, ms0:/seplugins/remotejoy-minus.prx, on
+```
+
+Remove duplicate entries and restart the PSP completely. Disable RemoteJoyLite and other conflicting RemoteJoy plugins. There is no need to reflash the Pico or erase Bluetooth pairing data.
+
+For diagnostics, clean and build with the same flags plus `RJM_ENABLE_LOG=1`; the log is `ms0:/rjm_standalone.log`. Logging may change timing.
+
+See [EXP03.md](EXP03.md), [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
